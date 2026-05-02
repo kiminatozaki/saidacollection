@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Story | SaiDa Collection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        main: '#ff5000',
+                        dark: '#1a1a1a',
+                        light: '#f9fafb'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .tab-active {
+                border-bottom: 2px solid #ff5000;
+                color: #ff5000;
+                font-weight: 600;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-inter text-gray-800 flex flex-col min-h-screen">
+    <!-- TOP NAVIGATION -->
+    <nav class="bg-white border-b border-gray-200 px-5 py-3 sticky top-0 z-50 shadow-sm">
+        <div class="flex justify-between items-center max-w-7xl mx-auto">
+            <div class="flex items-center gap-3">
+                <button onclick="history.back()" class="text-gray-700 hover:text-main transition">
+                    <i class="fa-solid fa-arrow-left text-lg"></i>
+                </button>
+                <h1 class="text-[clamp(1.1rem,3vw,1.7rem)] font-bold text-main">Edit Story</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="cancelBtn" class="px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 transition">Cancel</button>
+                <button id="saveBtn" class="px-4 py-2 bg-main text-white rounded hover:bg-orange-600 transition">Save</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="px-4 py-6 max-w-6xl mx-auto w-full flex-grow">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- LEFT SIDE: COVER IMAGE & BUTTONS -->
+            <div class="lg:col-span-1 space-y-4">
+                <div class="w-full h-[320px] bg-gray-200 rounded overflow-hidden shadow relative group">
+                    <img id="editCoverImg" src="" alt="Story Cover" class="w-full h-full object-cover">
+                    <label for="coverUpload" class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer">
+                        <i class="fa-solid fa-pen text-white text-2xl"></i>
+                    </label>
+                    <input type="file" id="coverUpload" accept="image/*" class="hidden">
+                </div>
+                <button id="viewAsReaderBtn" class="w-full py-2.5 bg-black text-white rounded font-medium hover:bg-gray-800 transition">
+                    View as reader
+                </button>
+            </div>
+
+            <!-- RIGHT SIDE: EDIT TABS & CONTENT -->
+            <div class="lg:col-span-2 bg-white rounded shadow p-5">
+                <!-- TABS -->
+                <div class="border-b border-gray-200 mb-6">
+                    <div class="flex gap-8">
+                        <button class="tab-btn py-2 px-1 text-gray-600 tab-active" data-tab="details">Story Details</button>
+                        <button class="tab-btn py-2 px-1 text-gray-600" data-tab="toc">Table of Contents</button>
+                        <button class="tab-btn py-2 px-1 text-gray-600" data-tab="notes">Story Notes</button>
+                    </div>
+                </div>
+
+                <!-- TAB 1: STORY DETAILS -->
+                <div class="tab-content" id="details">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Story Title</label>
+                            <input type="text" id="editTitle" class="w-full border border-gray-200 rounded p-2.5 focus:outline-none focus:border-main" placeholder="Enter story title">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Summary / Description</label>
+                            <textarea id="editSummary" rows="6" class="w-full border border-gray-200 rounded p-2.5 focus:outline-none focus:border-main" placeholder="Write story summary here..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: TABLE OF CONTENTS -->
+                <div class="tab-content hidden" id="toc">
+                    <div class="mb-4">
+                        <button id="newPartBtn" class="px-4 py-2 bg-main text-white rounded text-sm hover:bg-orange-600 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> New Part
+                        </button>
+                    </div>
+                    <div id="partsList" class="space-y-3">
+                        <div class="text-center text-gray-500 italic py-6">No parts added yet. Click "New Part" to create your first chapter.</div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: STORY NOTES -->
+                <div class="tab-content hidden" id="notes">
+                    <textarea id="editNotes" rows="8" class="w-full border border-gray-200 rounded p-2.5 focus:outline-none focus:border-main" placeholder="Write author notes, warnings or any information you want to add..."></textarea>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- NEW PART MODAL -->
+    <div id="newPartModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] hidden">
+        <div class="bg-white rounded-lg w-full max-w-md p-6 shadow-xl">
+            <h3 class="text-lg font-bold mb-4">Add New Part / Chapter</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Part Title</label>
+                    <input type="text" id="newPartTitle" class="w-full border border-gray-200 rounded p-2 focus:outline-none focus:border-main" placeholder="e.g. Chapter 1">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                    <textarea id="newPartContent" rows="5" class="w-full border border-gray-200 rounded p-2 focus:outline-none focus:border-main" placeholder="Write your story content here..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Header Image URL (optional)</label>
+                    <input type="text" id="newPartHeaderImg" class="w-full border border-gray-200 rounded p-2 focus:outline-none focus:border-main" placeholder="Paste image link here">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+                <button id="modalCancel" class="px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 transition">Cancel</button>
+                <button id="modalSave" class="px-4 py-2 bg-main text-white rounded hover:bg-orange-600 transition">Add Part</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // GLOBAL VARIABLES
+        // =============================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const storyId = urlParams.get('id');
+        let stories = JSON.parse(localStorage.getItem('saidaStories')) || [];
+        let currentStory = stories.find(s => s.id == storyId);
+
+        if(!currentStory) {
+            alert("Story not found!");
+            window.location.href = "library.html";
+        }
+
+        // =============================================
+        // TAB SWITCH
+        // =============================================
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(t => {
+                    t.classList.remove('tab-active');
+                    t.classList.add('text-gray-600');
+                });
+                tab.classList.remove('text-gray-600');
+                tab.classList.add('tab-active');
+
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                document.getElementById(tab.dataset.tab).classList.remove('hidden');
+            });
+        });
+
+        // =============================================
+        // LOAD DATA INTO FORM
+        // =============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('editCoverImg').src = currentStory.cover || '';
+            document.getElementById('editTitle').value = currentStory.title || '';
+            document.getElementById('editSummary').value = currentStory.summary || '';
+            document.getElementById('editNotes').value = currentStory.notes || '';
+
+            renderParts();
+        });
+
+        // =============================================
+        // RENDER PARTS LIST
+        // =============================================
+        function renderParts() {
+            const container = document.getElementById('partsList');
+            if(!currentStory.chapters || currentStory.chapters.length === 0) {
+                container.innerHTML = `<div class="text-center text-gray-500 italic py-6">No parts added yet. Click "New Part" to create your first chapter.</div>`;
+                return;
+            }
+
+            container.innerHTML = currentStory.chapters.map((part, idx) => `
+                <div class="border border-gray-100 rounded p-4 hover:shadow-sm transition">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${part.title}</h4>
+                            <p class="text-xs text-gray-500 mt-1">Published: ${part.date} • ${part.views || 0} views • ${part.votes || 0} votes • ${part.comments?.length || 0} comments</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button class="text-gray-500 hover:text-main edit-part-btn" data-index="${idx}"><i class="fa-solid fa-pen"></i></button>
+                            <button class="text-gray-500 hover:text-red-500 delete-part-btn" data-index="${idx}"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.edit-part-btn').forEach(btn => btn.addEventListener('click', (e) => editPart(parseInt(e.currentTarget.dataset.index))));
+            document.querySelectorAll('.delete-part-btn').forEach(btn => btn.addEventListener('click', (e) => deletePart(parseInt(e.currentTarget.dataset.index))));
+        }
+
+        // =============================================
+        // NEW PART MODAL
+        // =============================================
+        const modal = document.getElementById('newPartModal');
+        document.getElementById('newPartBtn').addEventListener('click', () => modal.classList.remove('hidden'));
+        document.getElementById('modalCancel').addEventListener('click', () => modal.classList.add('hidden'));
+
+        document.getElementById('modalSave').addEventListener('click', () => {
+            const title = document.getElementById('newPartTitle').value.trim();
+            const content = document.getElementById('newPartContent').value.trim();
+            const headerImg = document.getElementById('newPartHeaderImg').value.trim();
+
+            if(!title || !content) return alert("Title and content cannot be empty!");
+
+            if(!currentStory.chapters) currentStory.chapters = [];
+
+            currentStory.chapters.unshift({
+                title: title,
+                content: content,
+                headerImage: headerImg,
+                date: new Date().toLocaleDateString('en-US', {year:'numeric', month:'short', day:'numeric'}),
+                views: 0,
+                votes: 0,
+                comments: []
+            });
+
+            saveAllData();
+            renderParts();
+
+            // Clear & close modal
+            document.getElementById('newPartTitle').value = '';
+            document.getElementById('newPartContent').value = '';
+            document.getElementById('newPartHeaderImg').value = '';
+            modal.classList.add('hidden');
+
+            addNotification("New Part Added!", `You successfully added "${title}" to your story.`);
+        });
+
+        // =============================================
+        // EDIT / DELETE PART
+        // =============================================
+        function editPart(index) {
+            alert("Edit function will open here — you can modify title, content or image.");
+        }
+
+        function deletePart(index) {
+            if(confirm("Are you sure you want to delete this part? This cannot be undone!")) {
+                currentStory.chapters.splice(index, 1);
+                saveAllData();
+                renderParts();
+                addNotification("Part Deleted", "You removed a chapter from your story.");
+            }
+        }
+
+        // =============================================
+        // SAVE / CANCEL / VIEW BUTTONS
+        // =============================================
+        document.getElementById('saveBtn').addEventListener('click', () => {
+            currentStory.title = document.getElementById('editTitle').value.trim();
+            currentStory.summary = document.getElementById('editSummary').value.trim();
+            currentStory.notes = document.getElementById('editNotes').value.trim();
+            saveAllData();
+            alert("Changes saved successfully!");
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', () => window.history.back());
+
+        document.getElementById('viewAsReaderBtn').addEventListener('click', () => {
+            window.location.href = `story.html?id=${currentStory.id}`;
+        });
+
+        // Cover Image Upload
+        document.getElementById('coverUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    currentStory.cover = event.target.result;
+                    document.getElementById('editCoverImg').src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function saveAllData() {
+            stories = JSON.parse(localStorage.getItem('saidaStories')) || [];
+            stories = stories.map(s => s.id == storyId ? currentStory : s);
+            localStorage.setItem('saidaStories', JSON.stringify(stories));
+        }
+
+        // =============================================
+        // NOTIFICATION SYSTEM
+        // =============================================
+        let notifications = JSON.parse(localStorage.getItem('myNotifications')) || [];
+
+        function updateBadge() {
+            const badge = document.querySelector('#notificationBadge');
+            const unreadCount = notifications.filter(n => !n.read).length;
+            if(badge) {
+                badge.classList.toggle('hidden', unreadCount === 0);
+                badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+            }
+        }
+
+        window.addNotification = function(title, message) {
+            notifications.unshift({ title, message, time: new Date().toLocaleString(), read: false });
+            localStorage.setItem('myNotifications', JSON.stringify(notifications));
+            updateBadge();
+        };
+    </script>
+</body>
+</html>

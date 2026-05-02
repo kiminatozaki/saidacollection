@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Author Profile | SaiDa Collection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        main: '#ff5000',
+                        dark: '#1a1a1a',
+                        light: '#f9fafb'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .notification-panel {
+                width: 380px;
+                max-height: 500px;
+                overflow-y: auto;
+            }
+            .unread {
+                background-color: #fff7ed;
+                border-left: 3px solid #ff5000;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-inter text-gray-800 flex flex-col min-h-screen">
+    <!-- TOP NAVIGATION -->
+    <nav class="bg-white border-b border-gray-200 px-5 py-3 sticky top-0 z-50 shadow-sm">
+        <div class="flex justify-between items-center max-w-7xl mx-auto">
+            <h1 class="text-[clamp(1.1rem,3vw,1.7rem)] font-bold text-main">SaiDa Collection</h1>
+            <div class="hidden md:flex gap-8">
+                <a href="index.html" class="font-medium text-gray-600 hover:text-main">Home</a>
+                <a href="search.html" class="font-medium text-gray-600 hover:text-main">Search</a>
+                <a href="library.html" class="font-medium text-gray-600 hover:text-main">Library</a>
+                <a href="write.html" class="font-medium text-gray-600 hover:text-main">Write</a>
+                <a href="author.html" class="font-medium text-main border-b-2 border-main pb-1">Profile</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="mobileMenuBtn" class="md:hidden text-gray-600"><i class="fa-solid fa-bars text-lg"></i></button>
+                
+                <!-- NOTIFICATION BELL & PANEL -->
+                <div class="relative">
+                    <i class="fa-solid fa-bell text-lg text-gray-600 cursor-pointer hover:text-main transition" id="notificationIcon"></i>
+                    <!-- Badge -->
+                    <span id="notificationBadge" class="absolute -top-2 -right-2 bg-main text-white text-[9px] font-bold rounded-full h-4 w-4 flex justify-center items-center hidden"></span>
+                    
+                    <!-- Notification Dropdown Panel -->
+                    <div id="notificationPanel" class="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 notification-panel hidden z-50">
+                        <div class="p-3 border-b border-gray-200 flex justify-between items-center">
+                            <h4 class="font-semibold text-gray-800">Notifications</h4>
+                            <button id="markAllRead" class="text-sm text-main hover:underline">Mark all as read</button>
+                        </div>
+                        <div id="notificationsList" class="divide-y divide-gray-100">
+                            <div class="p-4 text-center text-gray-500 italic">No notifications yet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="mobileMenu" class="md:hidden hidden bg-white border-t mt-2 px-2 py-2">
+            <a href="index.html" class="block py-2 px-3 rounded hover:bg-gray-100">Home</a>
+            <a href="search.html" class="block py-2 px-3 rounded hover:bg-gray-100">Search</a>
+            <a href="library.html" class="block py-2 px-3 rounded hover:bg-gray-100">Library</a>
+            <a href="write.html" class="block py-2 px-3 rounded hover:bg-gray-100">Write</a>
+            <a href="author.html" class="block py-2 px-3 rounded bg-gray-100 text-main font-medium">Profile</a>
+        </div>
+    </nav>
+
+    <!-- AUTHOR PROFILE CONTENT -->
+    <main class="px-4 py-6 max-w-5xl mx-auto w-full flex-grow">
+        <!-- HEADER PROFILE -->
+        <div class="bg-white rounded-lg shadow overflow-hidden mb-6">
+            <!-- HEADER IMAGE -->
+            <div id="profileHeader" class="h-48 bg-gradient-to-r from-main to-orange-400 w-full relative"></div>
+            
+            <!-- ALL PROFILE INFO - CENTERED & PERFECTLY ARRANGED -->
+            <div class="px-6 pb-6 text-center -mt-16">
+                <!-- PROFILE PICTURE - NO BADGE INSIDE -->
+                <div class="flex justify-center mb-3">
+                    <div id="profilePicture" class="w-36 h-36 rounded-full border-4 border-white bg-gray-200 overflow-hidden flex items-center justify-center shadow-lg relative">
+                        <i class="fa-solid fa-user text-gray-400 text-6xl"></i>
+                    </div>
+                </div>
+
+                <!-- NAME & USERNAME - BADGE NOW NEXT TO NAME -->
+                <div class="mb-3 flex items-center justify-center gap-2 flex-wrap">
+                    <h2 id="displayName" class="text-2xl font-bold mb-0"></h2>
+                    <span class="text-blue-500 text-lg" title="Verified Author">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </span>
+                    <p id="displayUsername" class="w-full text-gray-500 text-sm mt-1"></p>
+                </div>
+
+                <!-- REAL DYNAMIC STATS -->
+                <div class="flex justify-center gap-10 text-sm mb-5">
+                    <div class="text-center">
+                        <span id="realWorksCount" class="block font-bold text-lg text-gray-800">0</span>
+                        <span class="text-gray-500">Works</span>
+                    </div>
+                    <div class="text-center">
+                        <span id="realFollowersCount" class="block font-bold text-lg text-gray-800">0</span>
+                        <span class="text-gray-500">Followers</span>
+                    </div>
+                    <div class="text-center">
+                        <span id="realFollowingCount" class="block font-bold text-lg text-gray-800">0</span>
+                        <span class="text-gray-500">Following</span>
+                    </div>
+                </div>
+
+                <!-- BIOGRAPHY -->
+                <div class="border-t pt-4 mb-4 text-left">
+                    <h3 class="font-semibold mb-2">About Me</h3>
+                    <p id="displayBio" class="text-gray-700 leading-relaxed"></p>
+                </div>
+
+                <!-- EDIT PROFILE BUTTON -->
+                <div class="text-left">
+                    <a href="editprofile.html" class="inline-block px-4 py-2 border border-gray-300 rounded-lg hover:border-main hover:text-main transition text-sm">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE TABS -->
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="flex border-b overflow-x-auto">
+                <button class="tab-btn px-5 py-3 font-medium text-main border-b-2 border-main whitespace-nowrap" data-tab="stories">Stories</button>
+                <button class="tab-btn px-5 py-3 font-medium text-gray-500 hover:text-gray-800 whitespace-nowrap" data-tab="readinglist">Stories I Read</button>
+                <button class="tab-btn px-5 py-3 font-medium text-gray-500 hover:text-gray-800 whitespace-nowrap" data-tab="comments">Comments</button>
+            </div>
+
+            <!-- TAB CONTENT -->
+            <div class="p-5">
+                <!-- STORIES TAB -->
+                <div id="storiesTab" class="tab-content">
+                    <div id="authorStoriesContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                        <div class="col-span-full text-center py-10 text-gray-400">
+                            <i class="fa-solid fa-book-open text-4xl mb-3 text-gray-300"></i>
+                            <p>No published stories yet</p>
+                            <p class="text-sm">Once you publish a story, it will appear here and everyone can read it ✅</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- READING LIST TAB -->
+                <div id="readinglistTab" class="tab-content hidden">
+                    <div class="text-center py-10 text-gray-400">
+                        <i class="fa-solid fa-bookmark text-4xl mb-3 text-gray-300"></i>
+                        <p>Stories you saved or read will appear here</p>
+                    </div>
+                </div>
+
+                <!-- COMMENTS TAB -->
+                <div id="commentsTab" class="tab-content hidden">
+                    <div class="text-center py-10 text-gray-400">
+                        <i class="fa-solid fa-comments text-4xl mb-3 text-gray-300"></i>
+                        <p>No comments yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <footer class="bg-white border-t border-gray-200 py-2 px-4 sticky bottom-0 shadow-inner">
+        <div class="flex justify-around max-w-7xl mx-auto">
+            <a href="index.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-[10px] mt-0.5">Home</span>
+            </a>
+            <a href="search.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                <span class="text-[10px] mt-0.5">Search</span>
+            </a>
+            <a href="library.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-bookmark text-lg"></i>
+                <span class="text-[10px] mt-0.5">Library</span>
+            </a>
+            <a href="write.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-pen-to-square text-lg"></i>
+                <span class="text-[10px] mt-0.5">Write</span>
+            </a>
+            <a href="author.html" class="flex flex-col items-center py-1 px-2 text-main relative">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-[10px] mt-0.5">Profile</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+        // ==========================================
+        // 🟢 FULL REAL NOTIFICATION SYSTEM
+        // ==========================================
+        const notificationIcon = document.getElementById('notificationIcon');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationPanel = document.getElementById('notificationPanel');
+        const notificationsList = document.getElementById('notificationsList');
+        const markAllReadBtn = document.getElementById('markAllRead');
+
+        // Get notifications from storage or start empty
+        let notifications = JSON.parse(localStorage.getItem('myNotifications')) || [];
+
+        // --- FUNCTION: Update badge count ---
+        function updateBadge() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            if (unreadCount === 0) {
+                notificationBadge.classList.add('hidden');
+            } else if (unreadCount <= 99) {
+                notificationBadge.textContent = unreadCount;
+                notificationBadge.classList.remove('hidden');
+            } else {
+                notificationBadge.textContent = '99+';
+                notificationBadge.classList.remove('hidden');
+            }
+        }
+
+        // --- FUNCTION: Render all notifications in panel ---
+        function renderNotifications() {
+            if (notifications.length === 0) {
+                notificationsList.innerHTML = `<div class="p-4 text-center text-gray-500 italic">No notifications yet</div>`;
+                return;
+            }
+
+            notificationsList.innerHTML = notifications.map((notif, index) => `
+                <div class="p-4 ${!notif.read ? 'unread' : ''} transition hover:bg-gray-50">
+                    <div class="flex justify-between items-start gap-3">
+                        <div class="flex-1">
+                            <h5 class="font-semibold text-gray-800 text-sm">${notif.title}</h5>
+                            <p class="text-gray-600 text-sm mt-1">${notif.message}</p>
+                            <span class="text-gray-400 text-xs mt-2 block">${notif.time}</span>
+                        </div>
+                        <div class="flex flex-col gap-1 shrink-0">
+                            ${!notif.read ? `
+                                <button class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200 transition mark-read-btn" data-index="${index}">
+                                    Mark Read
+                                </button>
+                            ` : ''}
+                            <button class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200 transition delete-btn" data-index="${index}">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add event listeners to buttons
+            document.querySelectorAll('.mark-read-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => markAsRead(parseInt(e.target.dataset.index)));
+            });
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => deleteNotification(parseInt(e.target.dataset.index)));
+            });
+        }
+
+        // --- FUNCTION: Add new notification ---
+        window.addNotification = function(title, message) {
+            const now = new Date();
+            const timeString = now.toLocaleString(); // Shows date & time
+
+            notifications.unshift({
+                title: title,
+                message: message,
+                time: timeString,
+                read: false
+            });
+
+            saveNotifications();
+            updateBadge();
+            renderNotifications();
+        };
+
+        // --- FUNCTION: Mark single as read ---
+        function markAsRead(index) {
+            if (notifications[index]) {
+                notifications[index].read = true;
+                saveNotifications();
+                updateBadge();
+                renderNotifications();
+            }
+        }
+
+        // --- FUNCTION: Mark all as read ---
+        markAllReadBtn.addEventListener('click', () => {
+            notifications.forEach(n => n.read = true);
+            saveNotifications();
+            updateBadge();
+            renderNotifications();
+        });
+
+                // --- FUNCTION: Delete notification ---
+        function deleteNotification(index) {
+            if (notifications[index]) {
+                notifications.splice(index, 1);
+                saveNotifications();
+                updateBadge();
+                renderNotifications();
+            }
+        }
+
+        // --- FUNCTION: Save all changes to storage ---
+        function saveNotifications() {
+            localStorage.setItem('myNotifications', JSON.stringify(notifications));
+        }
+
+        // --- TOGGLE NOTIFICATION PANEL ---
+        notificationIcon.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notificationPanel.classList.toggle('hidden');
+        });
+
+        // Close panel when clicking outside
+        document.addEventListener('click', () => {
+            notificationPanel.classList.add('hidden');
+        });
+        notificationPanel.addEventListener('click', (e) => e.stopPropagation());
+
+
+        // 🟢 TAB SWITCH
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(t => {
+                    t.classList.remove('text-main','border-b-2','border-main');
+                    t.classList.add('text-gray-500');
+                });
+                tab.classList.remove('text-gray-500');
+                tab.classList.add('text-main','border-b-2','border-main');
+
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                document.getElementById(tab.dataset.tab + 'Tab').classList.remove('hidden');
+            });
+        });
+
+        // 🟢 LOAD SAVED PROFILE DATA FROM EDIT PAGE
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize system
+            updateBadge();
+            renderNotifications();
+            
+            // Get the FULL saved profile data
+            const savedData = JSON.parse(localStorage.getItem('saidaFullProfile')) || {};
+
+            // Show Full Name
+            if(savedData.fullName && savedData.fullName.trim() !== ""){
+                document.getElementById('displayName').textContent = savedData.fullName;
+            } else {
+                document.getElementById('displayName').textContent = "Your Name";
+            }
+
+            // Show Username
+            if(savedData.username && savedData.username.trim() !== ""){
+                document.getElementById('displayUsername').textContent = "@" + savedData.username;
+            } else {
+                document.getElementById('displayUsername').textContent = "@username";
+            }
+
+            // Show Bio / About
+            if(savedData.about && savedData.about.trim() !== ""){
+                document.getElementById('displayBio').textContent = savedData.about;
+            } else {
+                document.getElementById('displayBio').textContent = "No bio added yet.";
+            }
+
+            // Show Profile Picture
+            if(savedData.profilePic && savedData.profilePic.trim() !== ""){
+                document.getElementById('profilePicture').innerHTML = `
+                    <img src="${savedData.profilePic}" class="w-full h-full object-cover rounded-full">`;
+            }
+
+            // Show Header / Background Picture
+            if(savedData.headerPic && savedData.headerPic.trim() !== ""){
+                document.getElementById('profileHeader').style.background = `url("${savedData.headerPic}") center/cover no-repeat`;
+            }
+
+            // Real Counters
+            const stories = JSON.parse(localStorage.getItem('saidaStories')) || [];
+            const publishedStories = stories.filter(s => s.status === "Published");
+            document.getElementById('realWorksCount').innerText = publishedStories.length;
+
+            const followers = parseInt(localStorage.getItem('saidaFollowers')) || 0;
+            const following = parseInt(localStorage.getItem('saidaFollowing')) || 0;
+            document.getElementById('realFollowersCount').innerText = followers;
+            document.getElementById('realFollowingCount').innerText = following;
+
+            // Load published stories to profile
+            const container = document.getElementById('authorStoriesContainer');
+            if(publishedStories.length > 0){
+                container.innerHTML = "";
+                publishedStories.forEach(story => {
+                    container.innerHTML += `
+                    <div class="bg-white rounded-lg overflow-hidden shadow hover:shadow-md transition">
+                        <div class="h-60 bg-gray-200 flex items-center justify-center">
+                            ${story.cover ? `<img src="${story.cover}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-image text-gray-400 text-4xl"></i>`}
+                        </div>
+                        <div class="p-3">
+                            <h3 class="font-bold truncate">${story.title}</h3>
+                            <p class="text-sm text-gray-500">${story.genre} • ${story.storyStatus}</p>
+                            <a href="read.html?id=${story.id}" class="mt-2 inline-block text-sm text-main hover:underline">Read Now</a>
+                        </div>
+                    </div>`;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

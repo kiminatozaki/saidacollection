@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Read Story | SaiDa Collection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        main: '#ff5000',
+                        dark: '#1a1a1a',
+                        light: '#f9fafb'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+    @layer utilities {
+        .content-auto {
+            content-visibility: auto;
+        }
+        .comment-unread {
+            background-color: #fff9f5;
+            border-left: 2px solid #ff5000;
+        }
+        .select-text {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .menu-item {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .menu-item:hover {
+            background-color: #f3f4f6;
+        }
+    }
+</style>
+</head>
+<body class="bg-white font-inter text-gray-800 flex flex-col min-h-screen">
+    <!-- TOP NAVIGATION -->
+    <nav class="bg-white border-b border-gray-200 px-5 py-3 sticky top-0 z-50 shadow-sm">
+        <div class="flex justify-between items-center max-w-7xl mx-auto">
+            <div class="flex items-center gap-3">
+                <button onclick="history.back()" class="text-gray-700 hover:text-main transition">
+                    <i class="fa-solid fa-arrow-left text-lg"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-4 relative">
+                <!-- NOTIFICATION ICON & PANEL -->
+                <div class="relative">
+                    <i class="fa-solid fa-bell text-lg text-gray-600 cursor-pointer hover:text-main transition" id="notificationIcon"></i>
+                    <span id="notificationBadge" class="absolute -top-2 -right-2 bg-main text-white text-[9px] font-bold rounded-full h-4 w-4 flex justify-center items-center hidden"></span>
+                    
+                    <div id="notificationPanel" class="absolute right-0 mt-2 w-[380px] max-h-[500px] overflow-y-auto bg-white rounded-lg shadow-lg border border-gray-200 hidden z-50">
+                        <div class="p-3 border-b border-gray-200 flex justify-between items-center">
+                            <h4 class="font-semibold text-gray-800">Notifications</h4>
+                            <button id="markAllRead" class="text-sm text-main hover:underline">Mark all as read</button>
+                        </div>
+                        <div id="notificationsList" class="divide-y divide-gray-100">
+                            <div class="p-4 text-center text-gray-500 italic">No notifications yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="text-gray-600 hover:text-main transition">
+                    <i class="fa-solid fa-ellipsis-v text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN READING CONTENT -->
+    <main class="px-4 py-6 max-w-2xl mx-auto w-full flex-grow content-auto">
+
+        <!-- CHAPTER HEADER IMAGE -->
+        <div id="chapterHeaderContainer" class="w-full h-[220px] bg-gray-200 rounded mb-5 overflow-hidden">
+            <img id="chapterHeaderImg" src="" alt="Chapter Header" class="w-full h-full object-cover">
+        </div>
+
+        <!-- CHAPTER TITLE -->
+        <h2 id="chapterTitle" class="text-[22px] font-bold text-center mb-4"></h2>
+
+        <!-- CHAPTER STATS BAR -->
+        <div class="flex justify-center items-center gap-8 py-3 border-y border-gray-100 mb-6 text-gray-600 text-sm">
+            <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-eye"></i>
+                <span id="chapterViews">0</span>
+            </div>
+            <div class="flex items-center gap-1.5 cursor-pointer hover:text-main transition" id="voteBtn">
+                <i class="fa-solid fa-star" id="voteIcon"></i>
+                <span id="chapterVotes">0</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-comment"></i>
+                <span id="chapterCommentsCount">0</span>
+            </div>
+        </div>
+
+        <!-- CHAPTER CONTENT - CLICKABLE FOR COMMENTS -->
+        <div id="chapterContent" class="text-gray-700 leading-relaxed text-justify whitespace-pre-wrap mb-10 relative select-text">
+            Loading content...
+        </div>
+
+        <!-- COMMENT ON TEXT MODAL -->
+        <div id="textCommentModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] hidden">
+            <div class="bg-white rounded-lg w-full max-w-md p-6 shadow-xl">
+                <h3 class="text-lg font-bold mb-3">Comment on this part</h3>
+                <div class="bg-gray-50 p-3 rounded mb-4 border border-gray-100">
+                    <p id="selectedTextPreview" class="text-gray-700 italic text-sm"></p>
+                </div>
+                <textarea id="textCommentInput" placeholder="Write your comment here..." class="w-full border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:border-main min-h-[80px]"></textarea>
+                <div class="flex justify-end gap-2 mt-4">
+                    <button id="modalCommentCancel" class="px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 transition">Cancel</button>
+                    <button id="modalCommentPost" class="px-4 py-2 bg-main text-white rounded hover:bg-orange-600 transition">Post Comment</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ EDIT COMMENT MODAL -->
+        <div id="editCommentModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-[110] hidden">
+            <div class="bg-white rounded-lg w-full max-w-md p-6 shadow-xl">
+                <h3 class="text-lg font-bold mb-3">Edit Comment</h3>
+                <textarea id="editCommentInput" class="w-full border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:border-main min-h-[80px]"></textarea>
+                <div class="flex justify-end gap-2 mt-4">
+                    <button id="editCommentCancel" class="px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 transition">Cancel</button>
+                    <button id="editCommentSave" class="px-4 py-2 bg-main text-white rounded hover:bg-orange-600 transition">Save Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIVIDER -->
+        <div class="border-t border-gray-200 my-8"></div>
+
+        <!-- COMMENTS SECTION -->
+        <div id="commentsSection">
+            <h3 class="text-lg font-semibold mb-4 flex items-center justify-between">
+                <span>Comments</span>
+                <span id="totalCommentsBadge" class="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full">0</span>
+            </h3>
+
+            <!-- ADD NEW COMMENT -->
+            <div class="mb-5 flex gap-3">
+                <div class="w-8 h-8 rounded-full bg-gray-300 overflow-hidden shrink-0">
+                    <img id="currentUserAvatar" src="" alt="You" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1">
+                    <textarea id="newCommentInput" placeholder="Write your comment..." class="w-full border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:border-main min-h-[70px]"></textarea>
+                    <div class="text-right mt-2">
+                        <button id="postCommentBtn" class="bg-main text-white px-4 py-1.5 rounded text-sm hover:bg-orange-600 transition">Post Comment</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMMENTS LIST -->
+            <div id="commentsListContainer" class="space-y-4 mt-6">
+                <div class="text-center text-gray-500 italic py-4">No comments yet. Be the first to comment!</div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <footer class="bg-white border-t border-gray-200 py-2 px-4 sticky bottom-0 shadow-inner">
+        <div class="flex justify-around max-w-7xl mx-auto">
+            <a href="index.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main transition">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-[10px] mt-0.5">Home</span>
+            </a>
+            <a href="search.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main transition">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                <span class="text-[10px] mt-0.5">Search</span>
+            </a>
+            <a href="library.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main transition">
+                <i class="fa-solid fa-bookmark text-lg"></i>
+                <span class="text-[10px] mt-0.5">Library</span>
+            </a>
+            <a href="write.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main transition">
+                <i class="fa-solid fa-pen-to-square text-lg"></i>
+                <span class="text-[10px] mt-0.5">Write</span>
+            </a>
+            <a href="author.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main transition relative">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-[10px] mt-0.5">Profile</span>
+                <span class="absolute top-0 right-1 bg-main text-white text-[8px] rounded-full w-3.5 h-3.5 flex justify-center items-center hidden" id="footerNotifBadge"></span>
+            </a>
+        </div>
+    </footer>
+
+
+    <script>
+        // =============================================
+        // 🟢 ALL GLOBAL VARIABLES — CORRECT SCOPE
+        // =============================================
+        const urlParams = new URLSearchParams(window.location.search);
+        let storyId = urlParams.get('story');
+        if(!storyId) storyId = urlParams.get('id'); 
+        const chapterIndex = parseInt(urlParams.get('chapter') || 0);
+
+        let currentStory = {};
+        let currentChapter = {};
+        let hasVoted = false;
+        let selectedText = '';
+        let stories = [];
+        let userData = {};
+        let currentEditingCommentId = null;
+
+
+        // =============================================
+        // 🟢 OPEN & CLOSE COMMENT MODAL
+        // =============================================
+        function openCommentModal(text){
+            selectedText = text.trim();
+            if(selectedText.length < 2) return;
+            document.getElementById('selectedTextPreview').innerText = `"${selectedText}"`;
+            document.getElementById('textCommentInput').value = "";
+            document.getElementById('textCommentModal').classList.remove('hidden');
+            window.getSelection().removeAllRanges();
+        }
+
+        function closeCommentModal(){
+            document.getElementById('textCommentModal').classList.add('hidden');
+            document.getElementById('textCommentInput').value = "";
+            document.getElementById('selectedTextPreview').innerText = "";
+            selectedText = '';
+        }
+
+        // =============================================
+        // 🟢 POST COMMENTS
+        // =============================================
+        function postInlineComment(){
+            const commentText = document.getElementById('textCommentInput').value.trim();
+            if(!commentText){
+                alert("⚠️ Please write your comment first before posting!");
+                return;
+            }
+
+            const textCommentObj = {
+                id: Date.now(),
+                authorName: userData.fullName || userData.username || "Guest Reader",
+                authorAvatar: userData.profilePic || "https://cdn-icons-png.flaticon.com/512/1077/1077012.png",
+                text: commentText,
+                selectedText: selectedText,
+                time: new Date().toLocaleString(),
+                read: false,
+                type: 'inline'
+            };
+
+            if(!currentChapter.textComments) currentChapter.textComments = [];
+            currentChapter.textComments.unshift(textCommentObj);
+
+            updateCommentCounts();
+            saveCurrentData();
+            closeCommentModal();
+            renderAllComments();
+            addNotification("✅ New Inline Comment!", `${textCommentObj.authorName} commented on: "${textCommentObj.selectedText.substring(0,25)}..."`);
+        }
+
+        function postGeneralComment(){
+            const commentText = document.getElementById('newCommentInput').value.trim();
+            if(!commentText){
+                alert("⚠️ Please write your comment first before posting!");
+                return;
+            }
+
+            const newCommentObj = {
+                id: Date.now(),
+                authorName: userData.fullName || userData.username || "Guest Reader",
+                authorAvatar: userData.profilePic || "https://cdn-icons-png.flaticon.com/512/1077/1077012.png",
+                text: commentText,
+                time: new Date().toLocaleString(),
+                read: false,
+                type: 'general'
+            };
+
+            if(!currentChapter.comments) currentChapter.comments = [];
+            currentChapter.comments.unshift(newCommentObj);
+
+            updateCommentCounts();
+            saveCurrentData();
+            document.getElementById('newCommentInput').value = "";
+            renderAllComments();
+            addNotification("✅ New Comment!", `${newCommentObj.authorName} commented: "${commentText.substring(0,25)}..."`);
+        }
+
+        // =============================================
+        // 🟢 DELETE & EDIT COMMENTS
+        // =============================================
+        function deleteComment(commentId, type) {
+            if(!confirm("⚠️ Are you sure you want to delete this comment? This action CANNOT be undone!")) return;
+
+            if(type === 'general') {
+                currentChapter.comments = currentChapter.comments.filter(c => c.id !== commentId);
+            } else {
+                currentChapter.textComments = currentChapter.textComments.filter(c => c.id !== commentId);
+            }
+
+            updateCommentCounts();
+            saveCurrentData();
+            renderAllComments();
+            addNotification("🗑️ Comment Deleted", "Your comment has been successfully removed.");
+        }
+
+        function openEditModal(commentId, currentText) {
+            currentEditingCommentId = commentId;
+            document.getElementById('editCommentInput').value = currentText;
+            document.getElementById('editCommentModal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            currentEditingCommentId = null;
+            document.getElementById('editCommentInput').value = "";
+            document.getElementById('editCommentModal').classList.add('hidden');
+        }
+
+        function saveEditedComment(newText) {
+            if(!newText.trim()) {
+                alert("⚠️ Comment content cannot be empty!");
+                return;
+            }
+
+            let found = false;
+            currentChapter.comments = currentChapter.comments.map(comm => {
+                if(comm.id === currentEditingCommentId) {
+                    comm.text = newText;
+                    comm.edited = true;
+                    comm.editedAt = new Date().toLocaleString();
+                    found = true;
+                }
+                return comm;
+            });
+
+            if(!found) {
+                currentChapter.textComments = currentChapter.textComments.map(comm => {
+                    if(comm.id === currentEditingCommentId) {
+                        comm.text = newText;
+                        comm.edited = true;
+                        comm.editedAt = new Date().toLocaleString();
+                        found = true;
+                    }
+                    return comm;
+                });
+            }
+
+            if(!found) return;
+
+            saveCurrentData();
+            closeEditModal();
+            renderAllComments();
+            addNotification("✏️ Comment Edited", "Your comment changes have been saved successfully.");
+        }
+
+        // =============================================
+        // 🟢 HELPER FUNCTIONS
+        // =============================================
+        function saveCurrentData() {
+            const indexToUpdate = stories.findIndex(s => String(s.id) === String(storyId));
+            if(indexToUpdate !== -1){
+                stories[indexToUpdate].chapters[chapterIndex] = currentChapter;
+                localStorage.setItem('saidaStories', JSON.stringify(stories));
+            }
+        }
+
+        function updateVoteUI() {
+            const icon = document.getElementById('voteIcon');
+            if(hasVoted){
+                icon.classList.add('text-main','fas');
+                icon.classList.remove('far');
+            } else {
+                icon.classList.remove('text-main','fas');
+                icon.classList.add('far');
+            }
+        }
+
+        function updateCommentCounts() {
+            const total = currentChapter.comments.length + currentChapter.textComments.length;
+            document.getElementById('chapterCommentsCount').innerText = total;
+            document.getElementById('totalCommentsBadge').innerText = total;
+        }
+
+        // =============================================
+        // 🟢 RENDER COMMENTS — WITH THREE DOTS MENU
+        // =============================================
+        function renderAllComments() {
+            const container = document.getElementById('commentsListContainer');
+            const allComments = [...currentChapter.comments, ...currentChapter.textComments];
+            
+            // Sort newest first
+            allComments.sort((a,b) => b.id - a.id);
+
+            if(allComments.length === 0) {
+                container.innerHTML = `<div class="text-center text-gray-500 italic py-4">No comments yet. Be the first to comment!</div>`;
+                return;
+            }
+
+            container.innerHTML = allComments.map(comm => {
+                const isInline = comm.type === 'inline';
+                const isMyComment = comm.authorName === (userData.fullName || userData.username || "Guest Reader");
+                
+                return `
+                <div class="p-3 rounded-lg border border-gray-100 transition hover:shadow-sm ${!comm.read ? 'comment-unread' : ''}" data-id="${comm.id}">
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-gray-200 overflow-hidden shrink-0">
+                            <img src="${comm.authorAvatar}" alt="${comm.authorName}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 relative">
+                            <div class="flex justify-between items-start">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-semibold text-gray-800 text-sm">${comm.authorName}</h4>
+                                    ${comm.edited ? `<span class="text-[10px] text-gray-400 italic">(edited)</span>` : ''}
+                                </div>
+                                <div class="relative">
+                                    ${isMyComment ? `
+                                    <!-- ✅ THREE DOTS BUTTON ONLY FOR OWN COMMENTS -->
+                                    <button class="comment-menu-btn text-gray-400 hover:text-main transition px-1" data-commentid="${comm.id}" data-type="${comm.type}">
+                                        <i class="fa-solid fa-ellipsis-v"></i>
+                                    </button>
+
+                                    <!-- ✅ DROPDOWN MENU -->
+                                    <div class="comment-dropdown-menu absolute right-0 top-6 w-[115px] bg-white border border-gray-200 rounded shadow-md hidden z-20" data-menufor="${comm.id}">
+                                        <div class="menu-item edit-option" data-cid="${comm.id}" data-text="${encodeURIComponent(comm.text)}">
+                                            <i class="fa-solid fa-pen-to-square mr-1"></i> Edit
+                                        </div>
+                                        <div class="menu-item delete-option text-red-600 hover:bg-red-50" data-cid="${comm.id}" data-type="${comm.type}">
+                                            <i class="fa-solid fa-trash mr-1"></i> Delete
+                                        </div>
+                                    </div>
+                                    ` : `
+                                    <span class="text-gray-400 text-xs">${comm.time}</span>
+                                    `}
+                                </div>
+                            </div>
+                            
+                            ${isInline ? 
+                            `<div class="bg-orange-50 border-l-2 border-main px-3 py-1.5 my-2 text-gray-600 text-sm italic rounded">
+                                <i class="fa-solid fa-quote-left mr-1 text-xs"></i>${comm.selectedText}
+                            </div>` : ''}
+
+                            <p class="text-gray-700 text-sm mt-1 leading-relaxed">${comm.text}</p>
+                            <span class="text-gray-400 text-[10px] mt-1 block ${isMyComment ? 'hidden' : ''}">${comm.time}</span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // ✅ ATTACH ALL MENU EVENTS
+            attachCommentMenuEvents();
+        }
+
+                // ✅ COMMENT MENU FUNCTIONS
+        function attachCommentMenuEvents() {
+            // Open/Close menu
+            document.querySelectorAll('.comment-menu-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const commId = btn.dataset.commentid;
+                    // Close all other menus first
+                    document.querySelectorAll('.comment-dropdown-menu').forEach(m => m.classList.add('hidden'));
+                    // Open current menu
+                    document.querySelector(`.comment-dropdown-menu[data-menufor="${commId}"]`).classList.remove('hidden');
+                });
+            });
+
+            // Close menu when click anywhere else
+            document.addEventListener('click', () => {
+                document.querySelectorAll('.comment-dropdown-menu').forEach(m => m.classList.add('hidden'));
+            });
+
+            document.querySelectorAll('.comment-dropdown-menu').forEach(menu => {
+                menu.addEventListener('click', e => e.stopPropagation())
+            });
+
+            // Edit option
+            document.querySelectorAll('.edit-option').forEach(editBtn => {
+                editBtn.addEventListener('click', () => {
+                    const commId = editBtn.dataset.cid;
+                    const commText = decodeURIComponent(editBtn.dataset.text);
+                    openEditModal(parseInt(commId), commText);
+                    // Close menu
+                    editBtn.closest('.comment-dropdown-menu').classList.add('hidden');
+                });
+            });
+
+            // Delete option
+            document.querySelectorAll('.delete-option').forEach(delBtn => {
+                delBtn.addEventListener('click', () => {
+                    const commId = parseInt(delBtn.dataset.cid);
+                    const commType = delBtn.dataset.type;
+                    deleteComment(commId, commType);
+                    // Close menu
+                    delBtn.closest('.comment-dropdown-menu').classList.add('hidden');
+                });
+            });
+        }
+
+
+                // =============================================
+        // 🟢 NOTIFICATION SYSTEM 
+        // =============================================
+        const notificationIcon = document.getElementById('notificationIcon');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationPanel = document.getElementById('notificationPanel');
+        const notificationsList = document.getElementById('notificationsList');
+        const markAllReadBtn = document.getElementById('markAllRead');
+        const footerNotifBadge = document.getElementById('footerNotifBadge');
+
+        let notifications = JSON.parse(localStorage.getItem('myNotifications')) || [];
+
+        function updateBadge() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            if (unreadCount === 0) {
+                notificationBadge.classList.add('hidden');
+                footerNotifBadge.classList.add('hidden');
+            } else if (unreadCount <= 99) {
+                notificationBadge.textContent = unreadCount;
+                footerNotifBadge.textContent = unreadCount;
+                notificationBadge.classList.remove('hidden');
+                footerNotifBadge.classList.remove('hidden');
+            } else {
+                notificationBadge.textContent = '99+';
+                footerNotifBadge.textContent = '99+';
+                notificationBadge.classList.remove('hidden');
+                footerNotifBadge.classList.remove('hidden');
+            }
+        }
+
+        function renderNotifications() {
+            if (notifications.length === 0) {
+                notificationsList.innerHTML = `<div class="p-4 text-center text-gray-500 italic">No notifications yet</div>`;
+                return;
+            }
+            notificationsList.innerHTML = notifications.map((notif, index) => `
+                <div class="p-4 ${!notif.read ? 'bg-orange-50 border-l-3 border-main' : ''} transition hover:bg-gray-50">
+                    <div class="flex justify-between items-start gap-3">
+                        <div class="flex-1">
+                            <h5 class="font-semibold text-gray-800 text-sm">${notif.title}</h5>
+                            <p class="text-gray-600 text-sm mt-1">${notif.message}</p>
+                            <span class="text-gray-400 text-xs mt-2 block">${notif.time}</span>
+                        </div>
+                        <div class="flex flex-col gap-1 shrink-0">
+                            ${!notif.read ? `<button class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200 transition mark-read-btn" data-index="${index}">Mark Read</button>` : ''}
+                            <button class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200 transition delete-notif-btn" data-index="${index}">Delete</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+            
+            document.querySelectorAll('.mark-read-btn').forEach(btn => btn.addEventListener('click', (e) => markAsRead(parseInt(e.target.dataset.index))));
+            document.querySelectorAll('.delete-notif-btn').forEach(btn => btn.addEventListener('click', (e) => deleteNotification(parseInt(e.target.dataset.index))));
+        }
+
+        window.addNotification = function(title, message) {
+            notifications.unshift({ 
+                title, 
+                message, 
+                time: new Date().toLocaleString(), 
+                read: false 
+            });
+            saveNotifications(); 
+            updateBadge(); 
+            renderNotifications();
+        };
+
+        function markAsRead(index) {
+            notifications[index].read = true; 
+            saveNotifications(); 
+            updateBadge(); 
+            renderNotifications();
+        }
+
+        markAllReadBtn.addEventListener('click', () => {
+            notifications.forEach(n => n.read = true); 
+            saveNotifications(); 
+            updateBadge(); 
+            renderNotifications();
+        });
+
+        function deleteNotification(index) {
+            notifications.splice(index,1); 
+            saveNotifications(); 
+            updateBadge(); 
+            renderNotifications();
+        }
+
+        function saveNotifications() {
+            localStorage.setItem('myNotifications', JSON.stringify(notifications));
+        }
+
+        notificationIcon.addEventListener('click', (e) => {
+            e.stopPropagation(); 
+            notificationPanel.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => notificationPanel.classList.add('hidden'));
+        notificationPanel.addEventListener('click', e => e.stopPropagation());
+
+
+        // =============================================
+        // 🟢 INITIALIZE EVERYTHING — ALL EVENTS ATTACHED HERE
+        // =============================================
+        document.addEventListener('DOMContentLoaded', () => { 
+            // Load saved data
+            stories = JSON.parse(localStorage.getItem('saidaStories')) || [];
+            userData = JSON.parse(localStorage.getItem('saidaFullProfile')) || {};
+
+            // ✅ Find story safely
+            currentStory = stories.find(s => String(s.id) === String(storyId));
+            if(!currentStory) {
+                alert("❌ Story not found or deleted!");
+                window.location.href = "library.html";
+                return;
+            }
+
+            // ✅ Validate chapter exists
+            if(!currentStory.chapters || currentStory.chapters.length === 0 || !currentStory.chapters[chapterIndex]) {
+                document.getElementById('chapterHeaderContainer').style.display = 'none';
+                document.getElementById('chapterTitle').innerText = "Chapter Not Available";
+                const statsBar = document.querySelector('.py-3.border-y');
+                if(statsBar) statsBar.style.display = 'none';
+                document.getElementById('chapterContent').innerText = "⚠️ This chapter is missing or was removed.";
+                document.getElementById('commentsSection').style.display = 'none';
+                return;
+            }
+
+            currentChapter = currentStory.chapters[chapterIndex];
+
+            // ✅ Update view counter
+            if(!currentChapter.views) currentChapter.views = 0;
+            currentChapter.views++;
+            if(!currentStory.views) currentStory.views = 0;
+            currentStory.views++;
+
+            // ✅ Check vote status
+            const votedChapters = JSON.parse(localStorage.getItem('votedChapters')) || [];
+            hasVoted = votedChapters.includes(`${storyId}-${chapterIndex}`);
+
+            // ✅ Set default values
+            if(!currentChapter.votes) currentChapter.votes = 0;
+            if(!currentChapter.comments) currentChapter.comments = [];
+            if(!currentChapter.textComments) currentChapter.textComments = [];
+            if(!currentChapter.headerImage) currentChapter.headerImage = "";
+
+            // ✅ Save updated initial data
+            saveCurrentData();
+
+            // ✅ Display content
+            if(currentChapter.headerImage !== "") {
+                document.getElementById('chapterHeaderImg').src = currentChapter.headerImage;
+            } else {
+                document.getElementById('chapterHeaderContainer').style.display = 'none';
+            }
+
+            document.getElementById('chapterTitle').innerText = currentChapter.title || "Untitled Chapter";
+            document.getElementById('chapterViews').innerText = currentChapter.views;
+            document.getElementById('chapterVotes').innerText = currentChapter.votes;
+            document.getElementById('chapterCommentsCount').innerText = currentChapter.comments.length + currentChapter.textComments.length;
+            document.getElementById('totalCommentsBadge').innerText = currentChapter.comments.length + currentChapter.textComments.length;
+            document.getElementById('chapterContent').innerHTML = currentChapter.content || "No content added yet.";
+            document.getElementById('currentUserAvatar').src = userData.profilePic || "https://cdn-icons-png.flaticon.com/512/1077/1077012.png";
+
+            // ✅ Text highlight to comment
+            const contentEl = document.getElementById('chapterContent');
+            contentEl.addEventListener('mouseup', handleTextSelection);
+            contentEl.addEventListener('touchend', handleTextSelection);
+
+            function handleTextSelection() {
+                const selectedTxt = window.getSelection().toString().trim();
+                openCommentModal(selectedTxt);
+            }
+
+            // ✅ All buttons events
+            document.getElementById('modalCommentCancel').addEventListener('click', closeCommentModal);
+            document.getElementById('modalCommentPost').addEventListener('click', postInlineComment);
+            document.getElementById('postCommentBtn').addEventListener('click', postGeneralComment);
+            document.getElementById('editCommentCancel').addEventListener('click', closeEditModal);
+            document.getElementById('editCommentSave').addEventListener('click', () => {
+                const updatedText = document.getElementById('editCommentInput').value;
+                saveEditedComment(updatedText);
+            });
+
+            // ✅ VOTE SYSTEM - FULLY FIXED & COMPLETE
+            document.getElementById('voteBtn').addEventListener('click', () => {
+                const votedList = JSON.parse(localStorage.getItem('votedChapters')) || [];
+                const voteKey = `${storyId}-${chapterIndex}`;
+
+                if(hasVoted){
+                    // Remove vote
+                    currentChapter.votes--;
+                    const position = votedList.indexOf(voteKey);
+                    if(position !== -1) votedList.splice(position, 1);
+                    addNotification("❌ Vote Removed", "You have removed your vote from this chapter");
+                } else {
+                    // Add vote
+                    currentChapter.votes++;
+                    votedList.push(voteKey);
+                    addNotification("✅ Vote Added", "You successfully voted for this chapter! Thank you!");
+                }
+
+                // Save all updates
+                hasVoted = !hasVoted;
+                localStorage.setItem('votedChapters', JSON.stringify(votedList));
+                saveCurrentData();
+
+                // Update display immediately
+                document.getElementById('chapterVotes').innerText = currentChapter.votes;
+                updateVoteUI();
+            });
+
+            // ✅ FINAL UI RENDERING & INITIAL UPDATES
+            updateVoteUI();
+            renderAllComments();
+            updateBadge();
+            renderNotifications();
+        });
+    </script>
+</body>
+</html>

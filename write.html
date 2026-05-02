@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Write | SaiDa Collection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        main: '#ff5000',
+                        dark: '#1a1a1a',
+                        light: '#f9fafb'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-inter text-gray-800 flex flex-col min-h-screen">
+    <!-- TOP NAVIGATION -->
+    <nav class="bg-white border-b border-gray-200 px-5 py-3 sticky top-0 z-50 shadow-sm">
+        <div class="flex justify-between items-center max-w-7xl mx-auto">
+            <h1 class="text-[clamp(1.1rem,3vw,1.7rem)] font-bold text-main">SaiDa Collection</h1>
+            <div class="hidden md:flex gap-8">
+                <a href="index.html" class="font-medium text-gray-600 hover:text-main">Home</a>
+                <a href="search.html" class="font-medium text-gray-600 hover:text-main">Search</a>
+                <a href="library.html" class="font-medium text-gray-600 hover:text-main">Library</a>
+                <a href="write.html" class="font-medium text-main border-b-2 border-main pb-1">Write</a>
+                <a href="author.html" class="font-medium text-gray-600 hover:text-main">Profile</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="mobileMenuBtn" class="md:hidden text-gray-600"><i class="fa-solid fa-bars text-lg"></i></button>
+                <span class="relative">
+                    <i class="fa-solid fa-bell text-lg text-gray-600"></i>
+                    <span class="absolute -top-2 -right-2 bg-main text-white text-[9px] font-bold rounded-full h-4 w-4 flex justify-center items-center">99+</span>
+                </span>
+            </div>
+        </div>
+        <div id="mobileMenu" class="md:hidden hidden bg-white border-t mt-2 px-2 py-2">
+            <a href="index.html" class="block py-2 px-3 rounded hover:bg-gray-100">Home</a>
+            <a href="search.html" class="block py-2 px-3 rounded hover:bg-gray-100">Search</a>
+            <a href="library.html" class="block py-2 px-3 rounded hover:bg-gray-100">Library</a>
+            <a href="write.html" class="block py-2 px-3 rounded bg-gray-100 text-main font-medium">Write</a>
+            <a href="author.html" class="block py-2 px-3 rounded hover:bg-gray-100">Profile</a>
+        </div>
+    </nav>
+
+    <!-- WRITING AREA -->
+    <main class="px-4 py-6 max-w-3xl mx-auto w-full flex-grow">
+        <h2 class="text-xl font-bold mb-5">Writer Dashboard</h2>
+
+        <!-- Continue Writing Box -->
+        <div id="continueBox" class="bg-white rounded-lg shadow p-4 mb-6 border-l-4 border-main hidden">
+            <div class="flex gap-4 items-center">
+                <div class="w-16 h-24 bg-gray-200 rounded overflow-hidden flex items-center justify-center">
+                    <i class="fa-solid fa-image text-gray-400 text-2xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <p class="text-sm text-gray-500 mb-1">Continue writing</p>
+                    <h3 id="lastStoryTitle" class="font-bold text-lg"></h3>
+                    <div class="flex gap-2 mt-2">
+                        <span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded text-xs">Last edited recently</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Writing Options List -->
+        <div class="bg-white rounded-lg shadow divide-y divide-gray-100 mb-6">
+            <a href="mystories.html" class="flex items-center gap-4 p-4 hover:bg-gray-50 transition">
+                <i class="fa-solid fa-book-open text-gray-500 text-xl w-6 text-center"></i>
+                <span class="font-medium">My Stories</span>
+                <span id="storyCount" class="ml-auto bg-main text-white text-xs px-2 py-0.5 rounded-full">0</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 p-4 hover:bg-gray-50 transition">
+                <i class="fa-solid fa-layer-group text-gray-500 text-xl w-6 text-center"></i>
+                <span class="font-medium">Series</span>
+            </a>
+            <a href="newstory.html" class="flex items-center gap-4 p-4 hover:bg-gray-50 transition">
+                <i class="fa-solid fa-plus-circle text-main text-xl w-6 text-center"></i>
+                <span class="font-medium text-main">Create New Story</span>
+            </a>
+        </div>
+
+        <div class="bg-yellow-50 border border-yellow-100 rounded-lg p-4 text-sm text-yellow-800">
+            <i class="fa-solid fa-lock mr-1"></i> <strong>Only You:</strong> This whole writing section is private, only you can access, edit or create. Readers and followers CANNOT see or open this page, they only see published stories on homepage, search or profile page ✅
+        </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <footer class="bg-white border-t border-gray-200 py-2 px-4 sticky bottom-0 shadow-inner">
+        <div class="flex justify-around max-w-7xl mx-auto">
+            <a href="index.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-[10px] mt-0.5">Home</span>
+            </a>
+            <a href="search.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                <span class="text-[10px] mt-0.5">Search</span>
+            </a>
+            <a href="library.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-bookmark text-lg"></i>
+                <span class="text-[10px] mt-0.5">Library</span>
+            </a>
+            <a href="write.html" class="flex flex-col items-center py-1 px-2 text-main">
+                <i class="fa-solid fa-pen-to-square text-lg"></i>
+                <span class="text-[10px] mt-0.5">Write</span>
+            </a>
+            <a href="author.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main relative">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-[10px] mt-0.5">Profile</span>
+                <span class="absolute top-0 right-1 bg-main text-white text-[9px] rounded-full w-3.5 h-3.5 flex justify-center items-center">99+</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+        // 🟢 SHOW YOUR STORY COUNT AND LAST WRITTEN STORY
+        document.addEventListener('DOMContentLoaded', () => {
+            const stories = JSON.parse(localStorage.getItem('saidaStories')) || [];
+            document.getElementById('storyCount').innerText = stories.length;
+
+            if(stories.length > 0){
+                document.getElementById('continueBox').style.display = "flex";
+                document.getElementById('lastStoryTitle').innerText = stories[stories.length -1].title;
+            }
+        });
+    </script>
+</body>
+</html>

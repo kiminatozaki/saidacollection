@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library | SaiDa's Books</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        main: '#ff5000',
+                        dark: '#1a1a1a',
+                        light: '#f9fafb'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .tab-active {
+                border-bottom: 2px solid #ff5000;
+                color: #ff5000;
+                font-weight: 600;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white font-inter text-gray-800 flex flex-col min-h-screen">
+    <!-- TOP NAVIGATION -->
+    <nav class="bg-white border-b border-gray-200 px-5 py-3 sticky top-0 z-50 shadow-sm">
+        <div class="flex justify-between items-center max-w-7xl mx-auto w-full">
+            <h1 class="text-lg font-bold text-gray-800">My Library</h1>
+            <div class="flex items-center gap-4 relative">
+                <div class="relative">
+                    <i class="fa-solid fa-bell text-lg text-gray-600 cursor-pointer hover:text-main transition" id="notificationIcon"></i>
+                    <span id="notificationBadge" class="absolute -top-2 -right-2 bg-main text-white text-[9px] font-bold rounded-full h-4 w-4 flex justify-center items-center hidden"></span>
+                    
+                    <div id="notificationPanel" class="absolute right-0 mt-2 w-[320px] max-h-[450px] overflow-y-auto bg-white rounded-lg shadow-lg border border-gray-200 hidden z-50">
+                        <div class="p-3 border-b border-gray-200 flex justify-between items-center">
+                            <h4 class="font-semibold text-gray-800">Notifications</h4>
+                            <button id="markAllRead" class="text-sm text-main hover:underline">Mark all read</button>
+                        </div>
+                        <div id="notificationsList" class="divide-y divide-gray-100">
+                            <div class="p-4 text-center text-gray-500 italic">No notifications yet</div>
+                        </div>
+                    </div>
+                </div>
+                <a href="author.html" class="w-8 h-8 rounded-full overflow-hidden border border-gray-200 hover:border-main transition">
+                    <img id="navAvatar" src="" alt="Profile" class="w-full h-full object-cover">
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="px-4 py-5 max-w-3xl mx-auto w-full flex-grow">
+        <!-- TABS -->
+        <div class="flex border-b border-gray-200 mb-5">
+            <button class="tab-btn flex-1 py-3 text-center text-gray-500 hover:text-main transition tab-active" data-tab="published">Published Stories</button>
+            <button class="tab-btn flex-1 py-3 text-center text-gray-500 hover:text-main transition" data-tab="read">Stories I Read</button>
+            <button class="tab-btn flex-1 py-3 text-center text-gray-500 hover:text-main transition" data-tab="comments">Comments</button>
+        </div>
+
+        <!-- TAB: PUBLISHED STORIES -->
+        <div id="publishedTab" class="tab-content block">
+            <div id="publishedStoriesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="col-span-full text-center text-gray-500 italic py-8">No published stories yet</div>
+            </div>
+        </div>
+
+        <!-- TAB: STORIES I READ -->
+        <div id="readTab" class="tab-content hidden">
+            <div id="readStoriesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="col-span-full text-center text-gray-500 italic py-8">You haven't read any stories yet</div>
+            </div>
+        </div>
+
+        <!-- TAB: COMMENTS -->
+        <div id="commentsTab" class="tab-content hidden">
+            <div id="commentsContainer" class="space-y-4">
+                <div class="text-center text-gray-500 italic py-8">No comments history</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <footer class="bg-white border-t border-gray-200 py-2 px-4 sticky bottom-0 shadow-inner">
+        <div class="flex justify-around max-w-7xl mx-auto">
+            <a href="index.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main transition">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-[10px] mt-0.5">Home</span>
+            </a>
+            <a href="search.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main transition">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                <span class="text-[10px] mt-0.5">Search</span>
+            </a>
+            <a href="library.html" class="flex flex-col items-center py-1 px-2 text-main relative transition">
+                <i class="fa-solid fa-bookmark text-lg"></i>
+                <span class="text-[10px] mt-0.5 font-medium">Library</span>
+                <span class="absolute top-0 right-1 bg-main text-white text-[8px] rounded-full w-3.5 h-3.5 flex justify-center items-center hidden"></span>
+            </a>
+            <a href="write.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main transition">
+                <i class="fa-solid fa-pen-to-square text-lg"></i>
+                <span class="text-[10px] mt-0.5">Write</span>
+            </a>
+            <a href="author.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main transition">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-[10px] mt-0.5">Profile</span>
+            </a>
+        </div>
+    </footer>
+
+
+    <script>
+        let stories = [];
+        let readHistory = [];
+        let userData = {};
+        let notifications = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            stories = JSON.parse(localStorage.getItem('saidaStories')) || [];
+            readHistory = JSON.parse(localStorage.getItem('readHistory')) || [];
+            userData = JSON.parse(localStorage.getItem('saidaFullProfile')) || {};
+            notifications = JSON.parse(localStorage.getItem('myNotifications')) || [];
+
+            document.getElementById('navAvatar').src = userData.profilePic || "https://cdn-icons-png.flaticon.com/512/1077/1077012.png";
+
+            renderPublishedStories();
+            renderReadStories();
+            renderNotifications();
+            updateBadge();
+
+            document.querySelectorAll('.tab-btn').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('tab-active','text-main','font-semibold'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                    tab.classList.add('tab-active','text-main','font-semibold');
+                    const targetTab = tab.dataset.tab;
+                    document.getElementById(`${targetTab}Tab`).classList.remove('hidden');
+                });
+            });
+
+            document.getElementById('notificationIcon').addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.getElementById('notificationPanel').classList.toggle('hidden');
+            });
+            document.addEventListener('click', () => document.getElementById('notificationPanel').classList.add('hidden'));
+            document.getElementById('notificationPanel').addEventListener('click', e => e.stopPropagation());
+            document.getElementById('markAllRead').addEventListener('click', markAllAsRead);
+        });
+
+
+        function renderPublishedStories() {
+            const container = document.getElementById('publishedStoriesContainer');
+            if(!stories || stories.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center text-gray-500 italic py-8">No published stories yet</div>`;
+                return;
+            }
+
+            container.innerHTML = stories.map(story => `
+                <div class="bg-white rounded-lg overflow-hidden border border-gray-200 hover:border-main hover:shadow-md transition">
+                    <div class="w-full h-[220px] bg-gray-200 overflow-hidden">
+                        <img src="${story.cover || 'https://via.placeholder.com/300x220'}" alt="${story.title}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-gray-800 text-lg mb-1 line-clamp-1">${story.title || 'Untitled Story'}</h3>
+                        <p class="text-gray-500 text-sm mb-3">${story.genre || 'Uncategorized'} • ${story.status || 'Ongoing'}</p>
+                        
+                        <!-- ✅✅✅ FINAL CORRECT LINK ✅✅✅ -->
+                        <!-- NEVER CHANGE THIS LINE, THIS IS THE MOST IMPORTANT ONE -->
+                        <a href="story.html?id=${story.id}" class="inline-block text-main font-medium text-sm hover:underline">
+                            Read Now
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+
+        function renderReadStories() {
+            const container = document.getElementById('readStoriesContainer');
+            if(!readHistory || readHistory.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center text-gray-500 italic py-8">You haven't read any stories yet</div>`;
+                return;
+            }
+
+            const validStories = readHistory.map(id => stories.find(s => String(s.id) === String(id))).filter(Boolean);
+            if(validStories.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center text-gray-500 italic py-8">No available stories found</div>`;
+                return;
+            }
+
+            container.innerHTML = validStories.map(story => `
+                <div class="bg-white rounded-lg overflow-hidden border border-gray-200 hover:border-main hover:shadow-md transition">
+                    <div class="w-full h-[220px] bg-gray-200 overflow-hidden">
+                        <img src="${story.cover || 'https://via.placeholder.com/300x220'}" alt="${story.title}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-gray-800 text-lg mb-1 line-clamp-1">${story.title || 'Untitled Story'}</h3>
+                        <p class="text-gray-500 text-sm mb-3">${story.genre || 'Uncategorized'} • ${story.status || 'Ongoing'}</p>
+                        <!-- ✅ SAME CORRECT LINK HERE -->
+                        <a href="story.html?id=${story.id}" class="inline-block text-main font-medium text-sm hover:underline">
+                            Continue Reading
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+
+        function renderNotifications() {
+            const listEl = document.getElementById('notificationsList');
+            if(notifications.length === 0) {
+                listEl.innerHTML = `<div class="p-4 text-center text-gray-500 italic">No notifications yet</div>`;
+                return;
+            }
+            listEl.innerHTML = notifications.map((notif, index) => `
+                <div class="p-4 ${!notif.read ? 'bg-orange-50 border-l-3 border-main' : ''} hover:bg-gray-50 transition">
+                    <div class="flex justify-between gap-2">
+                        <div>
+                            <h5 class="font-semibold text-gray-800 text-sm">${notif.title}</h5>
+                            <p class="text-gray-600 text-xs mt-1">${notif.message}</p>
+                            <span class="text-gray-400 text-[10px] mt-2 block">${notif.time}</span>
+                        </div>
+                        <button class="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded hover:bg-red-200 delete-notif" data-index="${index}">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.delete-notif').forEach(btn => btn.addEventListener('click', (e) => {
+                const idx = parseInt(e.currentTarget.dataset.index);
+                notifications.splice(idx,1);
+                saveNotifications();
+                renderNotifications();
+                updateBadge();
+            }));
+        }
+
+        function updateBadge() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            const badgeEl = document.getElementById('notificationBadge');
+            if(unreadCount === 0) {
+                badgeEl.classList.add('hidden');
+            } else {
+                badgeEl.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                badgeEl.classList.remove('hidden');
+            }
+        }
+
+        function markAllAsRead() {
+            notifications.forEach(n => n.read = true);
+            saveNotifications();
+            renderNotifications();
+            updateBadge();
+        }
+
+        function saveNotifications() {
+            localStorage.setItem('myNotifications', JSON.stringify(notifications));
+        }
+    </script>
+</body>
+</html>

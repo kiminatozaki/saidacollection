@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Story | SaiDa Collection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        main: '#ff5000',
+                        dark: '#1a1a1a',
+                        light: '#f9fafb'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-inter text-gray-800 flex flex-col min-h-screen">
+    <!-- TOP NAVIGATION -->
+    <nav class="bg-white border-b border-gray-200 px-5 py-3 sticky top-0 z-50 shadow-sm">
+        <div class="flex justify-between items-center max-w-7xl mx-auto">
+            <h1 class="text-[clamp(1.1rem,3vw,1.7rem)] font-bold text-main">SaiDa Collection</h1>
+            <div class="hidden md:flex gap-8">
+                <a href="index.html" class="font-medium text-gray-600 hover:text-main">Home</a>
+                <a href="search.html" class="font-medium text-gray-600 hover:text-main">Search</a>
+                <a href="library.html" class="font-medium text-gray-600 hover:text-main">Library</a>
+                <a href="write.html" class="font-medium text-gray-600 hover:text-main">Write</a>
+                <a href="author.html" class="font-medium text-gray-600 hover:text-main">Profile</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="mobileMenuBtn" class="md:hidden text-gray-600"><i class="fa-solid fa-bars text-lg"></i></button>
+                <span class="relative">
+                    <i class="fa-solid fa-bell text-lg text-gray-600"></i>
+                    <span class="absolute -top-2 -right-2 bg-main text-white text-[9px] font-bold rounded-full h-4 w-4 flex justify-center items-center">99+</span>
+                </span>
+            </div>
+        </div>
+        <div id="mobileMenu" class="md:hidden hidden bg-white border-t mt-2 px-2 py-2">
+            <a href="index.html" class="block py-2 px-3 rounded hover:bg-gray-100">Home</a>
+            <a href="search.html" class="block py-2 px-3 rounded hover:bg-gray-100">Search</a>
+            <a href="library.html" class="block py-2 px-3 rounded hover:bg-gray-100">Library</a>
+            <a href="write.html" class="block py-2 px-3 rounded bg-gray-100 text-main font-medium">Write</a>
+            <a href="author.html" class="block py-2 px-3 rounded hover:bg-gray-100">Profile</a>
+        </div>
+    </nav>
+
+    <!-- NEW STORY FORM -->
+    <main class="px-4 py-6 max-w-2xl mx-auto w-full flex-grow">
+        <div class="bg-white rounded-lg shadow p-5 mb-5">
+            <h2 class="text-xl font-bold mb-2">Create New Story</h2>
+            <p class="text-gray-500 text-sm mb-5">Fill all details. Once published, it will appear on Homepage, Search and your Profile immediately ✅</p>
+
+            <!-- ADD STORY INFO FORM -->
+            <form id="storyForm" class="space-y-5">
+                <!-- COVER UPLOAD -->
+                <div>
+                    <label class="font-medium block mb-2">Story Cover</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-main transition">
+                        <input type="file" id="coverUpload" class="hidden" accept="image/*">
+                        <label for="coverUpload" class="cursor-pointer block">
+                            <img id="coverPreview" class="max-h-48 mx-auto hidden rounded shadow" alt="Cover Preview">
+                            <i id="coverIcon" class="fa-solid fa-image text-gray-400 text-4xl mb-3"></i>
+                            <p id="coverText" class="text-gray-600">Click to upload cover image</p>
+                            <p class="text-xs text-gray-400 mt-1">Recommended size: 512x800px</p>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- TITLE -->
+                <div>
+                    <label class="font-medium block mb-1.5">Story Title <span class="text-red-500">*</span></label>
+                    <input type="text" id="storyTitle" class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-main focus:border-main" placeholder="Enter your story title here" required>
+                </div>
+
+                <!-- DESCRIPTION / SYNOPSIS -->
+                <div>
+                    <label class="font-medium block mb-1.5">Description / Synopsis <span class="text-red-500">*</span></label>
+                    <textarea id="storyDesc" rows="5" class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-main focus:border-main" placeholder="Write a short summary of your story..." required></textarea>
+                    <p class="text-xs text-gray-500 mt-1">0 / 2000 characters</p>
+                </div>
+
+                <!-- GENRE -->
+                <div>
+                    <label class="font-medium block mb-1.5">Genre <span class="text-red-500">*</span></label>
+                    <select id="storyGenre" class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-main focus:border-main" required>
+                        <option value="">Select Genre</option>
+                        <option>Romance</option>
+                        <option>Fanfiction</option>
+                        <option>LGBTQ+</option>
+                        <option>Drama</option>
+                        <option>Adventure</option>
+                        <option>Fantasy</option>
+                        <option>Horror</option>
+                        <option>Poetry</option>
+                    </select>
+                </div>
+
+                <!-- CATEGORY / TAGS -->
+                <div>
+                    <label class="font-medium block mb-1.5">Tags / Categories</label>
+                    <input type="text" id="storyTags" class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-main focus:border-main" placeholder="e.g. Romance, School, Love, Angst">
+                    <p class="text-xs text-gray-500 mt-1">Separate each tag with comma</p>
+                </div>
+
+                <!-- STORY STATUS -->
+                <div>
+                    <label class="font-medium block mb-1.5">Story Status <span class="text-red-500">*</span></label>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="storyStatus" value="Ongoing" checked required>
+                            <span>Ongoing</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="storyStatus" value="Completed">
+                            <span>Completed</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="storyStatus" value="On Hold">
+                            <span>On Hold</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- MATURE CONTENT -->
+                <div>
+                    <label class="font-medium block mb-1.5">Mature Content</label>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="mature" value="Yes">
+                            <span>Yes</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="mature" value="No" checked>
+                            <span>No</span>
+                        </label>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Mark this if story contains violence, strong language or adult themes</p>
+                </div>
+
+                <!-- STORY CONTENT / CHAPTER -->
+                <div>
+                    <label class="font-medium block mb-1.5">Chapter 1 Content <span class="text-red-500">*</span></label>
+                    <textarea id="storyContent" rows="10" class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-main focus:border-main" placeholder="Write your story here..." required></textarea>
+                </div>
+
+                <!-- SAVE OPTIONS -->
+                <div>
+                    <label class="font-medium block mb-1.5">Save Option</label>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="saveType" value="Draft" checked>
+                            <span>Save as Draft (Only You Can See)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="saveType" value="Published">
+                            <span>Publish (Everyone Can See & Read)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="flex justify-between pt-3 border-t">
+                    <a href="write.html" class="px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 transition">Cancel</a>
+                    <div class="flex gap-3">
+                        <button type="reset" class="px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 transition">Reset</button>
+                        <button type="submit" class="px-5 py-2 bg-main text-white rounded hover:bg-orange-600 transition">Save Story</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <footer class="bg-white border-t border-gray-200 py-2 px-4 sticky bottom-0 shadow-inner">
+        <div class="flex justify-around max-w-7xl mx-auto">
+            <a href="index.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-[10px] mt-0.5">Home</span>
+            </a>
+            <a href="search.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                <span class="text-[10px] mt-0.5">Search</span>
+            </a>
+            <a href="library.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-bookmark text-lg"></i>
+                <span class="text-[10px] mt-0.5">Library</span>
+            </a>
+            <a href="write.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main">
+                <i class="fa-solid fa-pen-to-square text-lg"></i>
+                <span class="text-[10px] mt-0.5">Write</span>
+            </a>
+            <a href="author.html" class="flex flex-col items-center py-1 px-2 text-gray-500 hover:text-main relative">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-[10px] mt-0.5">Profile</span>
+                <span class="absolute top-0 right-1 bg-main text-white text-[9px] rounded-full w-3.5 h-3.5 flex justify-center items-center">99+</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+        // 🟢 COVER IMAGE PREVIEW
+        const coverUpload = document.getElementById('coverUpload');
+        const coverPreview = document.getElementById('coverPreview');
+        const coverIcon = document.getElementById('coverIcon');
+        const coverText = document.getElementById('coverText');
+
+        coverUpload.addEventListener('change', function() {
+            const file = this.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    coverPreview.src = e.target.result;
+                    coverPreview.classList.remove('hidden');
+                    coverIcon.classList.add('hidden');
+                    coverText.classList.add('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 🟢 SAVE STORY TO LOCAL STORAGE - THIS IS WHAT MAKES IT WORK & APPEAR EVERYWHERE
+        document.getElementById('storyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // GET ALL VALUES FROM FORM
+            let story = {
+                id: Date.now(),
+                cover: coverPreview.src || "",
+                title: document.getElementById('storyTitle').value,
+                description: document.getElementById('storyDesc').value,
+                genre: document.getElementById('storyGenre').value,
+                tags: document.getElementById('storyTags').value,
+                storyStatus: document.querySelector('input[name="storyStatus"]:checked').value,
+                mature: document.querySelector('input[name="mature"]:checked').value,
+                status: document.querySelector('input[name="saveType"]:checked').value,
+                content: document.getElementById('storyContent').value,
+                date: new Date().toLocaleDateString()
+            };
+
+            // SAVE TO BROWSER STORAGE
+            let stories = JSON.parse(localStorage.getItem('saidaStories')) || [];
+            stories.unshift(story);
+            localStorage.setItem('saidaStories', JSON.stringify(stories));
+
+            alert("✅ Story Saved Successfully! It will appear everywhere now.");
+            window.location.href = "mystories.html";
+        });
+    </script>
+</body>
+</html>
